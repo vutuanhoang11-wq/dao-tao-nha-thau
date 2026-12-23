@@ -1367,7 +1367,7 @@ body #s-slides .ntdef small,body #s-slides .divider .eye,body #s-slides .by{font
 <section class="screen" id="s-qr">
   <div class="card" style="text-align:center">
     <h2 style="margin-bottom:8px">🎉 Hoàn thành đào tạo</h2>
-    <div class="nextstep blink" style="margin-top:0"><b>⚠ CHƯA XONG – ĐỪNG THOÁT RA</b><br>Lưu ảnh xong, trang tự chuyển sang bước cuối: <b>Gửi kết quả cho EHS</b>. Chưa gửi kết quả thì <b>chưa có tên</b> trong danh sách vào cổng.</div>
+    <div class="nextstep blink" style="margin-top:0"><b>⚠ CHƯA XONG – ĐỪNG THOÁT RA</b><br>Lưu ảnh xong, trang <b>tự mở biểu mẫu gửi kết quả cho EHS</b>: kéo xuống cuối và bấm <b>Gửi (Submit)</b>. Chưa gửi kết quả thì <b>chưa có tên</b> trong danh sách vào cổng.</div>
     <div class="kq" id="qrSvg2" style="width:min(320px,84vw);margin:14px auto 6px"></div>
     <div style="font-size:13px;font-weight:600;color:#333" id="qrName2"></div>
     <button class="btn" id="btnQrSave" onclick="qrStepSave()" style="font-size:17px">⬇ Lưu ảnh</button>
@@ -1769,7 +1769,7 @@ const COMMITMENT = {
       "Công ty Wanek không chịu trách nhiệm đối với bất kỳ tai nạn nào (nhẹ hay chết người) xảy ra cho nhân viên nhà thầu liên quan đến công việc thực hiện tại nhà máy Wanek."
     ]}
   ],
-  modSections: true,   // tự thêm mục cam kết cho từng công việc đã học (MOD_COMMIT bên dưới)
+  modSections: false,  // bryan 23/12: không có phần cam kết riêng theo công việc
   closing: [
     "Nhà thầu có trách nhiệm bảo đảm tất cả nhân viên và nhà thầu phụ của mình tuân thủ các quy định này.",
     "Bằng việc ký tên, tôi xác nhận đã được đào tạo, đã đọc và hiểu đầy đủ nội dung trên, cam kết tuân thủ. Tôi chỉ thực hiện các công việc nằm trong phạm vi ghi trên thẻ."
@@ -1843,7 +1843,7 @@ function setMods(a){MODS.forEach(m=>{$("mod_"+m.id).checked=(a||[]).includes(m.i
 function isAddon(){return !!(user&&user.addon)}
 function learnMods(){return isAddon()?user.newMods:["CORE"].concat(user.mods||[])}
 function commitSections(){
-  const C=COMMITMENT, out=isAddon()?[]:C.sections.slice();
+  const C=COMMITMENT, out=C.sections.slice();
   if(C.modSections) sortMods(isAddon()?user.newMods:user.mods).forEach((id,k)=>{const it=MOD_COMMIT[id];if(it&&it.length)out.push({h:(isAddon()?"":"Riêng: ")+modOf(id).name,items:it})});
   return out;
 }
@@ -2464,6 +2464,12 @@ function openForms2(){
   $("sendAgain").hidden=false; $("formsLink2").textContent="Đã mở biểu mẫu – bấm lại nếu chưa Submit được"; $("formsLink2").classList.add("sec"); return true;
 }
 let formsOpened=false, resendOK=false;
+function autoForms(){
+  if(!CONFIG.forms.baseUrl||!cert||cert.sent||cert.opened||priorSentOther(cert)||sendCount(cert)>=1)return;
+  if(!openForms2())return;
+  const u=formsUrl(); toast("Đang mở biểu mẫu – kéo xuống cuối và bấm Gửi (Submit)");
+  setTimeout(()=>{location.href=u},1200);
+}
 function formsUrl(){
   if(cert&&cert._k4&&photo.thumbs&&photo.thumbs.length&&formsUrl0().length>URL_MAX){for(const t of photo.thumbs){cert.photoThumb=t;if(formsUrl0().length<=URL_MAX)break}}
   return formsUrl0();
@@ -2757,7 +2763,7 @@ function showQrStep(c){
 function qrSaved(){
   toast("✓ Đã lưu ảnh mã QR thẻ vào máy");
   if(cert&&!cert.qrSaved){cert.qrSaved=true;saveCert(cert)}
-  setTimeout(()=>{renderCert(cert);go("card")},600);
+  setTimeout(()=>{renderCert(cert);go("card");autoForms()},600);
 }
 function qrStepSave(){
   if(!keepFile)return;
