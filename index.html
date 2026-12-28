@@ -740,6 +740,12 @@ body #s-slides .ntdef small,body #s-slides .divider .eye,body #s-slides .by{font
 .ntnsub label{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:400;margin:0}
 .ntnsub input{width:18px;height:18px}
 
+
+#s-qr .qrlockbox{display:none}
+#s-qr.qrlock .qrlockbox{display:block;margin:16px auto 4px;max-width:340px;padding:22px 16px;border:2px dashed #9AA7B8;border-radius:14px;background:repeating-linear-gradient(45deg,#F3F5F8 0 12px,#E9EDF2 12px 24px);color:#333;font-size:15px;line-height:1.5}
+#s-qr .qrlockbox .ql-ic{font-size:44px;line-height:1;margin-bottom:8px}
+#s-qr .qrlockbox i{display:block;margin-top:6px;font-style:normal;font-weight:700;color:#C62828}
+#s-qr.qrlock #qrSvg2,#s-qr.qrlock #qrName2,#s-qr.qrlock .qrexp{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1345,7 +1351,8 @@ body #s-slides .ntdef small,body #s-slides .divider .eye,body #s-slides .by{font
     <div class="nextstep blink" style="margin-top:12px"><b>⚠ LƯU ẢNH XONG</b><br>Trang sẽ <b>tự mở biểu mẫu gửi kết quả cho EHS</b>: kéo xuống cuối và bấm <b>Gửi (Submit)</b>. Chưa gửi kết quả thì <b>chưa có tên</b> trong danh sách vào cổng.</div>
     <div class="kq" id="qrSvg2" style="width:min(320px,84vw);margin:14px auto 6px"></div>
     <div style="font-size:13px;font-weight:600;color:#333" id="qrName2"></div>
-    <p class="mut" style="font-size:14px;margin:10px 0 0">Đây là <b>mã QR thẻ</b> của anh/chị. Lưu ảnh mã về máy để mở lại thẻ và đưa <b>bảo vệ quét</b> tại cổng.</p>
+    <div class="qrlockbox"><div class="ql-ic">🔒</div><b>Mã QR đang được khóa</b><br>Bấm nút <b>⬇ Lưu mã QR</b> ở trên: ảnh mã QR được <b>lưu thẳng vào máy</b> và trang <b>tự mở biểu mẫu gửi EHS</b>.<br><i>Không cần chụp màn hình.</i></div>
+    <p class="mut qrexp" style="font-size:14px;margin:10px 0 0">Đây là <b>mã QR thẻ</b> của anh/chị. Lưu ảnh mã về máy để mở lại thẻ và đưa <b>bảo vệ quét</b> tại cổng.</p>
     <p class="mut" id="qrStepTip" hidden style="font-size:13.5px;margin-top:10px">Ứng dụng không cho tự lưu ảnh. Hãy <b>chụp màn hình</b> mã QR này, rồi bấm <a href="#" onclick="qrSaved();return false"><b>Tiếp tục</b></a>.</p>
   </div>
 </section>
@@ -2734,7 +2741,7 @@ async function onQrFile(inp){
 /* ---- Trang sau khi ký cam kết: lưu ảnh mã QR thẻ → tự chuyển sang gửi kết quả + thẻ real time ---- */
 function showQrStep(c){
   cert=c; $("qrSvg2").innerHTML=""; $("qrName2").textContent=c.name+" · CCCD "+c.cccd+" · Hết hạn "+fmtDate(new Date(c.expiry));
-  const btn=$("btnQrSave"); btn.disabled=true; btn.textContent="Đang tạo mã QR thẻ…"; $("qrStepTip").hidden=true;
+  const btn=$("btnQrSave"); btn.disabled=true; btn.textContent="Đang tạo mã QR thẻ…"; $("qrStepTip").hidden=true; $("s-qr").classList.add("qrlock");
   go("qr");
   keepFor=null; prepKeep(c).then(()=>{btn.disabled=false;btn.textContent="⬇ Lưu mã QR"}).catch(()=>{btn.disabled=false;btn.textContent="⬇ Lưu mã QR"});
 }
@@ -2756,7 +2763,7 @@ function qrStepSave(){
   if(canShare){navigator.share({files:[keepFile]}).then(qrSaved).catch(()=>{});return}
   qrFallback();
 }
-function qrFallback(){$("qrStepTip").hidden=false;toast("Không tự lưu được – hãy chụp màn hình mã QR")}
+function qrFallback(){$("s-qr").classList.remove("qrlock");$("qrStepTip").hidden=false;toast("Không tự lưu được – hãy chụp màn hình mã QR")}
 // Mỗi lần quét mã QR thẻ: luôn hiện đúng thẻ của mã vừa quét (kể cả khi Safari/Chrome dùng lại tab cũ)
 // Mã QR thẻ mở trên CHÍNH điện thoại đã học → dùng thẻ gốc lưu trên máy (ảnh chân dung nét, chữ ký…)
 function localOf(c){const l=c&&loadCerts()[c.cccd];return l&&l.code===c.code&&new Date(l.issued).getTime()===new Date(c.issued).getTime()?l:null}
