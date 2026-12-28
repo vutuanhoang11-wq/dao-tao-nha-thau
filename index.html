@@ -1963,7 +1963,7 @@ function submitRegister(){
     }
   }
   if(dup&&!f.addon){
-    toast((dup.cccd===f.cccd?"Số CCCD":"Họ tên")+" này đã có thẻ còn hạn đến "+fmtDate(new Date(dup.expiry))+". Chưa cần học lại.");
+    toast("Số CCCD này đã có thẻ còn hạn đến "+fmtDate(new Date(dup.expiry))+". Chưa cần học lại.");
     cert=dup; renderCert(dup); go("card"); return;
   }
   if(f.addon&&dup&&dup.nang) f.nang=[...new Set(dup.nang.concat(f.nang))];
@@ -2427,17 +2427,17 @@ function submitAll(){
 const norm=t=>String(t||"").replace(/\s+/g," ").trim().toUpperCase();
 function warnFrom(c){const e=new Date(c.expiry),i=new Date(c.issued||c.expiry),tot=Math.floor((e-i)/864e5),d=Math.max(1,Math.min(CONFIG.warnDays,Math.floor(tot/3))),s=new Date(e);s.setHours(0,0,0,0);s.setDate(s.getDate()-d+1);return s}
 function validLong(c){return Date.now()<warnFrom(c).getTime()}
-function findValidDup(cccd,name){return Object.values(loadCerts()).find(c=>(c.cccd===cccd||norm(c.name)===norm(name))&&validLong(c))||null}
+function findValidDup(cccd,name){return Object.values(loadCerts()).find(c=>c.cccd===cccd&&validLong(c))||null}
 function sentLog(){try{return JSON.parse(localStorage.getItem("nt_sentlog")||"[]")}catch(e){return []}}
 function logSend(c){const L=sentLog();L.push({cccd:c.cccd,name:norm(c.name),code:c.code,at:Date.now()});try{localStorage.setItem("nt_sentlog",JSON.stringify(L.slice(-50)))}catch(e){}}
 function sendCount(c){return sentLog().filter(x=>x.code===c.code).length}
 function priorSentOther(c){ // đã gửi kết quả cho người trùng tên/CCCD bằng mã thẻ khác, thẻ đó còn hạn
-  return sentLog().find(x=>x.code!==c.code&&(x.cccd===c.cccd||x.name===norm(c.name))&&Object.values(loadCerts()).some(k=>k.code===x.code&&validLong(k)))}
+  return sentLog().find(x=>x.code!==c.code&&x.cccd===c.cccd&&Object.values(loadCerts()).some(k=>k.code===x.code&&validLong(k)))}
 function openForms2(){
   if(!CONFIG.forms.baseUrl){toast("Chưa cấu hình link Forms (chế độ chạy thử)");return false}
   if(cert&&!cert.qrSaved){toast("Hãy lưu ảnh mã QR thẻ trước khi gửi kết quả");showQrStep(cert);return false}
   if(cert&&cert.sent){toast("Kết quả của mã thẻ "+cert.code+" đã được ghi nhận – không gửi lại.");return false}
-  if(cert&&priorSentOther(cert)){toast("Họ tên / CCCD này đã gửi kết quả với thẻ còn hạn – không gửi lại.");return false}
+  if(cert&&priorSentOther(cert)){toast("Số CCCD này đã gửi kết quả với thẻ còn hạn – không gửi lại.");return false}
   const n=cert?sendCount(cert):0;
   if(n>=2){toast("Mã thẻ "+cert.code+" đã mở biểu mẫu 2 lần. Nếu vẫn chưa gửi được, liên hệ EHS.");return false}
   if(n===1&&!resendOK){$("resendBox").hidden=false;toast("Mã thẻ này đã mở biểu mẫu. Chỉ gửi lại nếu lần trước CHƯA bấm Submit.");return false}
