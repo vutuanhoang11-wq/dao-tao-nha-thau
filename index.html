@@ -2456,8 +2456,13 @@ function formsUrl(){
   if(cert&&cert._k4&&photo.thumbs&&photo.thumbs.length&&formsUrl0().length>URL_MAX){for(const t of photo.thumbs){cert.photoThumb=t;if(formsUrl0().length<=URL_MAX)break}}
   return formsUrl0();
 }
+const FORMS_PACKED={"base": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=_ZydWi7DwUqp7f6D30-eTeymaAsL1JNDuiFF5Bxhh1xUREZJNkQ5VElVRUozVzhGNVNKNEJEMldUUC4u", "info": "r1ca6b858e28347cb906daae5880114bc", "sign": "r1ba3372ef20d47f083566e23acea8291", "photo": "recdd1ad1d506410188ef89ddcb427b54", "link": "red5f82cfd0d448f8be0ca86615771e1d"};
 function formsUrl0(){
   const F=CONFIG.forms.fields, c=cert;
+  if(FORMS_PACKED.info){const P=FORMS_PACKED, cl=x=>String(x==null?"":x).replace(/\|/g,"/").replace(/\s+/g," ").trim();
+    const info=[c.name,c.cccd,fmtDate(new Date(c.dob)),c.unit,c.pos,c.score,c.code,fmtDate(new Date(c.issued)),fmtDate(new Date(c.expiry)),scopeText(c.mods,c.nang),c.kind||"Lần đầu"].map(cl).join(" | ");
+    const q={[P.info]:info,[P.sign]:c.sign,[P.photo]:c.photoThumb,[P.link]:c._k4?keepUrl(c._k4):""};
+    return (P.base||CONFIG.forms.baseUrl)+Object.keys(q).filter(k=>k).map(k=>`&${k}=${encodeURIComponent(q[k]||"")}`).join("");}
   const vals={name:c.name,cccd:c.cccd,dob:fmtDate(new Date(c.dob)),unit:c.unit,pos:c.pos,phone:c.phone,score:c.score,code:c.code,issued:fmtDate(new Date(c.issued)),expiry:fmtDate(new Date(c.expiry)),sign:c.sign,photo:c.photoThumb,scope:scopeText(c.mods,c.nang),kind:c.kind||"Lần đầu",link:c._k4?keepUrl(c._k4):""};
   return CONFIG.forms.baseUrl+Object.keys(F).filter(k=>F[k]).map(k=>`&${F[k]}=${encodeURIComponent(vals[k]||"")}`).join("");
 }
