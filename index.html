@@ -1367,7 +1367,7 @@ body #s-slides .ntdef small,body #s-slides .divider .eye,body #s-slides .by{font
     <h2 style="margin-bottom:4px">Bước cuối: gửi kết quả cho EHS</h2>
     <ol class="sendsteps"><li>Bấm nút <b>Gửi kết quả cho EHS</b> bên dưới.</li><li>Trên trang biểu mẫu, <b>kéo xuống cuối và bấm "Gửi" (Submit)</b> – thông tin đã điền sẵn, không sửa ô nào.</li><li>Gửi xong, bấm link <b>"Xem lại thẻ"</b> trên trang cảm ơn (hoặc đóng trang biểu mẫu) để về thẻ.</li></ol>
     <a class="btn" id="formsLink2" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none" onclick="return openForms2()">Gửi kết quả cho EHS</a>
-    <div id="resendBox" hidden style="margin-top:10px;background:#FFF4D6;border:1.5px solid #F59E0B;border-radius:10px;padding:10px;font-size:13.5px">Mã thẻ này <b>đã mở biểu mẫu</b>. Nếu lần trước đã bấm <b>Submit</b> thì <b>KHÔNG gửi lại</b>.<br><label style="display:flex;gap:6px;margin-top:6px;align-items:flex-start"><input type="checkbox" id="resendChk" onchange="resendOK=this.checked"> Lần trước tôi <b>chưa bấm Submit được</b>, cần gửi lại (chỉ 1 lần).</label></div>
+    <div id="resendBox" hidden style="margin-top:10px;background:#FFF4D6;border:1.5px solid #F59E0B;border-radius:10px;padding:10px;font-size:13.5px">Mã thẻ này <b>đã mở biểu mẫu</b>. Nếu lần trước đã bấm <b>Submit</b> thì <b>KHÔNG gửi lại</b>.<br><label style="display:flex;gap:8px;margin-top:6px;align-items:flex-start"><input type="checkbox" id="resendChk" onchange="resendOK=this.checked" style="flex:none;margin-top:3px"><span>Lần trước tôi <b>chưa bấm Submit được</b>, cần gửi lại (chỉ 1 lần).</span></label></div>
     <p class="mut" id="sendAgain" hidden style="margin-top:10px;font-size:13.5px">Chỉ cần bấm "Gửi" (Submit) <b>một lần</b>. Hệ thống chỉ ghi nhận 1 kết quả cho mỗi người, gửi lại cũng không tạo thêm kết quả.</p>
   </div>
   <div id="certBox"></div>
@@ -1962,7 +1962,7 @@ function submitRegister(){
   // Đã có thẻ CÒN HẠN (trên 1 tháng) cho CCCD này trên máy → không cho học/gửi lại, mở thẻ đang có
   if(selNang().length&&!$("mod_NANG").checked){$("mod_NANG").checked=true;syncMods()}
   f.mods=selMods(); f.addon=false; f.nang=f.mods.includes("NANG")?selNang():[];
-  if(!f.mods.length&&!isAddon()&&!window._noModOk){window._noModOk=true;$("e_mods").textContent="Anh/chị chưa chọn công việc nào. Thẻ sẽ chỉ ghi \u201cQuy định an toàn bắt buộc\u201d, KHÔNG được làm các công việc trên. Nếu đúng, bấm tiếp tục lần nữa.";$("e_mods").scrollIntoView({block:"center",behavior:"smooth"});toast("Chưa chọn công việc nào");return}
+  if(!f.mods.length&&!isAddon()&&!window._noModOk){ntNoModPop();return}
   if(f.mods.includes("NANG")&&!f.nang.length){$("e_mods").textContent="Vui lòng chọn ít nhất 1 loại thiết bị nâng.";toast("Chọn loại thiết bị nâng (xe cẩu, xe nâng hàng, palăng)");return}
   const dup=findValidDup(f.cccd,f.name);
   if(dup&&dup.cccd===f.cccd){
@@ -2459,8 +2459,8 @@ let formsOpened=false, resendOK=false;
 function autoForms(){
   if(!CONFIG.forms.baseUrl||!cert||cert.sent||cert.opened||priorSentOther(cert)||sendCount(cert)>=1)return;
   if(!openForms2())return;
-  const u=formsUrl(); toast("Đang mở biểu mẫu – kéo xuống cuối và bấm Gửi (Submit)");
-  setTimeout(()=>{location.href=u},1200);
+  const u=formsUrl(); ntGoFormCover(true);
+  setTimeout(()=>{location.href=u},350);
 }
 function formsUrl(){
   if(cert&&cert._k4&&photo.thumbs&&photo.thumbs.length&&formsUrl0().length>URL_MAX){for(const t of photo.thumbs){cert.photoThumb=t;if(formsUrl0().length<=URL_MAX)break}}
@@ -2954,6 +2954,40 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{const s=ntCamS
 #ntCam .ntcb{overflow:auto;flex:1;min-height:0;padding:14px 4px 0}
 #ntCam .ntcb .rv{opacity:1!important;transform:none!important}
 #ntCam .ntcok{border:0;background:#f47b20;color:#fff;font-weight:700;font-size:16px;padding:13px;margin:10px 14px 14px;border-radius:12px}
+</style>
+<script>
+function ntNoModPop(){
+  let o=document.getElementById("ntNoMod");if(o)o.remove();o=document.createElement("div");o.id="ntNoMod";
+  o.innerHTML='<div class="nmbox" role="dialog" aria-modal="true"><div class="nmic">⚠</div><b>Chưa chọn chuyên đề công việc</b><p>Anh/Chị chưa chọn chuyên đề công việc. Hãy chắc chắn rằng mình không bỏ sót. Trường hợp công việc không thuộc các nhóm chuyên đề trên, vui lòng tiếp tục đăng ký để vào bài học.</p><button type="button" class="nmadd">Bổ sung công việc</button><button type="button" class="nmgo">Tiếp tục đăng ký</button></div>';
+  o.querySelector(".nmadd").onclick=()=>{o.remove();const m=document.querySelector(".ntm");if(m)m.scrollIntoView({block:"center",behavior:"smooth"})};
+  o.querySelector(".nmgo").onclick=()=>{o.remove();window._noModOk=true;submitRegister()};
+  document.body.appendChild(o);
+}
+</script>
+<style>
+#ntNoMod{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#ntNoMod .nmbox{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px 18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#ntNoMod .nmic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:#fdecec;color:#c62828;font-size:28px;line-height:56px}
+#ntNoMod b{display:block;font-size:18px;margin-bottom:8px;color:#1f2937}
+#ntNoMod p{color:#c62828;font-size:16px;line-height:1.45;margin:0 0 18px}
+#ntNoMod button{display:block;width:100%;border-radius:12px;font-size:16px;font-weight:700;padding:14px;margin-top:10px;border:0}
+#ntNoMod .nmadd{background:#2457a6;color:#fff}
+#ntNoMod .nmgo{background:#fff;color:#2457a6;border:2px solid #2457a6}
+</style>
+<div id="ntGoForm" hidden><div class="gfw"><div class="gfs"></div><b class="gft">Đang mở biểu mẫu gửi kết quả cho EHS…</b><p>Biểu mẫu đã điền sẵn thông tin. Khi biểu mẫu mở ra, bấm <b>Gửi (Submit)</b>.</p></div></div>
+<script>
+let _gfT=null;
+function ntGoFormCover(on){const o=document.getElementById("ntGoForm");if(!o)return;o.hidden=!on;clearTimeout(_gfT);if(on)_gfT=setTimeout(()=>{o.hidden=true},9000)}
+window.addEventListener("pageshow",()=>ntGoFormCover(false));
+</script>
+<style>
+#ntGoForm{position:fixed;inset:0;z-index:95;background:#f4f6f9;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#ntGoForm[hidden]{display:none}
+#ntGoForm .gfw{max-width:360px}
+#ntGoForm .gfs{width:54px;height:54px;margin:0 auto 18px;border-radius:50%;border:5px solid #d6e2f3;border-top-color:#2457a6;animation:gfspin .9s linear infinite}
+#ntGoForm .gft{display:block;font-size:18px;color:#1f2937;margin-bottom:8px}
+#ntGoForm p{font-size:15px;color:#4b5563;line-height:1.45;margin:0}
+@keyframes gfspin{to{transform:rotate(360deg)}}
 </style>
 <script>
 /* ---- Chế độ CHẠY THỬ (#chaythu): đi hết quy trình như học viên, có nút đi nhanh ---- */
